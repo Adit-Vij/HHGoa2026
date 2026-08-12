@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>HH Goa 2026 — Frame Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Permanent+Marker&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --green:#0b4a2e;
+    --green-dark:#082f1d;
+    --gold:#f2c230;
+    --pink:#ec1e79;
+    --cream:#fbf3dc;
+    --ink:#08301e;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--green);
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(242,194,48,0.06), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(236,30,121,0.08), transparent 45%);
+    color:var(--cream);
+    font-family:'Space Mono', monospace;
+    min-height:100vh;
+  }
+  a{color:inherit;}
+
+  /* ---- top bar ---- */
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:18px 24px;
+    border-bottom:2px dashed rgba(251,243,220,0.25);
+  }
+  .logo{
+    font-family:'Permanent Marker', cursive;
+    color:var(--gold);
+    font-size:15px;
+    line-height:1.15;
+    transform:rotate(-2deg);
+  }
+  .logo b{display:block;font-size:19px;}
+  .tag-pill{
+    font-size:10px;
+    letter-spacing:0.14em;
+    background:var(--gold);
+    color:var(--green-dark);
+    padding:7px 14px;
+    border-radius:100px;
+    border:2px solid var(--ink);
+    font-weight:700;
+  }
+
+  /* ---- hero ---- */
+  .hero{
+    text-align:center;
+    padding:46px 20px 18px;
+  }
+  .hero .eyebrow{
+    color:var(--pink);
+    font-size:11px;
+    letter-spacing:0.22em;
+    font-weight:700;
+    margin-bottom:10px;
+  }
+  .hero h1{
+    font-family:'Rye', serif;
+    color:var(--gold);
+    font-size:clamp(38px, 8vw, 84px);
+    line-height:0.95;
+    margin:0;
+    text-shadow: 3px 3px 0 var(--ink);
+    letter-spacing:1px;
+  }
+  .hero h1 span{
+    display:inline-block;
+    background:var(--pink);
+    color:var(--gold);
+    font-family:'Permanent Marker', cursive;
+    font-size:0.42em;
+    padding:2px 14px 6px;
+    border-radius:8px;
+    border:3px solid var(--gold);
+    transform:rotate(-4deg);
+    vertical-align:middle;
+    margin:0 6px;
+  }
+  .hero p{
+    color:rgba(251,243,220,0.75);
+    font-size:13px;
+    max-width:480px;
+    margin:16px auto 0;
+    line-height:1.6;
+  }
+
+  /* ---- layout ---- */
+  .wrap{
+    max-width:1040px;
+    margin:0 auto;
+    padding:30px 20px 70px;
+  }
+  .grid{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:34px;
+    align-items:start;
+  }
+  @media (max-width: 820px){
+    .grid{grid-template-columns:1fr;}
+  }
+
+  .panel{
+    background:rgba(251,243,220,0.04);
+    border:2px solid rgba(251,243,220,0.18);
+    border-radius:18px;
+    padding:22px;
+  }
+
+  /* ---- format tabs ---- */
+  .tabs{
+    display:flex;
+    gap:8px;
+    margin-bottom:20px;
+  }
+  .tab-btn{
+    flex:1;
+    padding:12px 10px;
+    background:transparent;
+    border:2px solid rgba(251,243,220,0.3);
+    color:var(--cream);
+    border-radius:10px;
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.05em;
+    font-weight:700;
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .tab-btn.active{
+    background:var(--gold);
+    color:var(--green-dark);
+    border-color:var(--gold);
+  }
+
+  label.field-label{
+    display:block;
+    font-size:10px;
+    letter-spacing:0.12em;
+    color:var(--pink);
+    font-weight:700;
+    margin:16px 0 8px;
+  }
+  label.field-label:first-child{margin-top:0;}
+
+  /* upload zone */
+  .dropzone{
+    border:2px dashed rgba(251,243,220,0.35);
+    border-radius:14px;
+    padding:28px 16px;
+    text-align:center;
+    cursor:pointer;
+    transition:border-color .15s, background .15s;
+    position:relative;
+  }
+  .dropzone:hover, .dropzone.drag{
+    border-color:var(--gold);
+    background:rgba(242,194,48,0.06);
+  }
+  .dropzone input{
+    position:absolute;
+    inset:0;
+    opacity:0;
+    cursor:pointer;
+    width:100%;
+    height:100%;
+  }
+  .dropzone .dz-icon{font-size:26px;margin-bottom:6px;}
+  .dropzone .dz-title{font-size:12px;color:var(--gold);font-weight:700;}
+  .dropzone .dz-sub{font-size:10px;color:rgba(251,243,220,0.55);margin-top:4px;}
+
+  input[type=text]{
+    width:100%;
+    padding:12px 14px;
+    background:var(--green-dark);
+    border:2px solid rgba(251,243,220,0.25);
+    border-radius:10px;
+    color:var(--cream);
+    font-family:'Space Mono', monospace;
+    font-size:13px;
+    outline:none;
+  }
+  input[type=text]:focus{border-color:var(--gold);}
+  input[type=text]::placeholder{color:rgba(251,243,220,0.35);}
+
+  .title-row{display:flex;gap:8px;}
+  .title-row input{flex:1;}
+  .mini-btn{
+    padding:0 14px;
+    background:var(--pink);
+    color:var(--cream);
+    border:none;
+    border-radius:10px;
+    font-family:'Space Mono', monospace;
+    font-weight:700;
+    font-size:16px;
+    cursor:pointer;
+    line-height:1;
+  }
+  .mini-btn:active{transform:scale(0.94);}
+
+  /* buttons */
+  .actions{
+    display:flex;
+    gap:10px;
+    margin-top:22px;
+    flex-wrap:wrap;
+  }
+  .btn{
+    flex:1;
+    min-width:140px;
+    padding:14px 16px;
+    border-radius:12px;
+    border:2px solid var(--ink);
+    font-family:'Space Mono', monospace;
+    font-weight:700;
+    font-size:12px;
+    letter-spacing:0.04em;
+    cursor:pointer;
+    text-align:center;
+    text-decoration:none;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    transition:transform .1s ease;
+  }
+  .btn:active{transform:scale(0.97);}
+  .btn:disabled{opacity:0.4;cursor:not-allowed;}
+  .btn-primary{background:var(--gold);color:var(--green-dark);}
+  .btn-secondary{background:var(--ink);color:var(--gold);border-color:rgba(251,243,220,0.3);}
+
+  .hint{
+    font-size:10px;
+    color:rgba(251,243,220,0.5);
+    margin-top:12px;
+    line-height:1.6;
+  }
+
+  /* preview panel */
+  .preview-panel{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    position:sticky;
+    top:20px;
+  }
+  .canvas-shell{
+    width:100%;
+    max-width:420px;
+    border-radius:16px;
+    overflow:hidden;
+    box-shadow:0 20px 50px rgba(0,0,0,0.4);
+    background:var(--green-dark);
+    border:2px solid rgba(251,243,220,0.15);
+  }
+  canvas{
+    width:100%;
+    display:block;
+  }
+  .empty-state{
+    width:100%;
+    max-width:420px;
+    aspect-ratio:1/1;
+    border-radius:16px;
+    border:2px dashed rgba(251,243,220,0.25);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    color:rgba(251,243,220,0.4);
+    font-size:12px;
+    padding:30px;
+  }
+  .toast{
+    position:fixed;
+    bottom:22px;
+    left:50%;
+    transform:translateX(-50%) translateY(120%);
+    background:var(--gold);
+    color:var(--green-dark);
+    padding:12px 20px;
+    border-radius:100px;
+    font-family:'Space Mono',monospace;
+    font-weight:700;
+    font-size:12px;
+    border:2px solid var(--ink);
+    transition:transform .3s ease;
+    z-index:100;
+    max-width:90vw;
+    text-align:center;
+  }
+  .toast.show{transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">2:47PM<b>STUDIO</b></div>
+  <div class="tag-pill">#FrameInGoa</div>
+</div>
+
+<div class="hero">
+  <div class="eyebrow">TASK #1 · BUILDER ID</div>
+  <h1>FRAME <span>गोवा</span> HOUSE</h1>
+  <p>Upload a photo. Get a branded HH Goa 2026 graphic in seconds. Download it, post it, tag it #FrameInGoa.</p>
+</div>
+
+<div class="wrap">
+  <div class="grid">
+
+    <!-- CONTROLS -->
+    <div class="panel">
+      <div class="tabs">
+        <button class="tab-btn active" id="tabA" onclick="setFormat('A')">PFP FRAME</button>
+        <button class="tab-btn" id="tabB" onclick="setFormat('B')">BUILDER ID</button>
+      </div>
+
+      <label class="field-label">01 — YOUR PHOTO</label>
+      <div class="dropzone" id="dropzone">
+        <div class="dz-icon">📸</div>
+        <div class="dz-title" id="dzTitle">Tap to upload or drop a photo</div>
+        <div class="dz-sub">JPG · PNG · HEIC — any crop, any ratio</div>
+        <input type="file" id="fileInput" accept="image/*">
+      </div>
+
+      <div id="idFields" style="display:none;">
+        <label class="field-label">02 — NAME</label>
+        <input type="text" id="nameInput" placeholder="e.g. Aanya Rao" maxlength="26">
+
+        <label class="field-label">03 — STACK / ROLE</label>
+        <input type="text" id="roleInput" placeholder="e.g. Full-stack, ML, Design" maxlength="24">
+
+        <label class="field-label">04 — BUILDER TITLE</label>
+        <div class="title-row">
+          <input type="text" id="titleInput" readonly>
+          <button class="mini-btn" id="rerollBtn" title="Generate another title">🎲</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary" id="downloadBtn" disabled>⬇ Download PNG</button>
+        <button class="btn btn-secondary" id="shareBtn" disabled>𝕏 Share to X</button>
+      </div>
+      <div class="hint">Everything happens in your browser — your photo is never uploaded anywhere. Share opens X with your caption pre-filled; attach the downloaded image when the composer opens.</div>
+    </div>
+
+    <!-- PREVIEW -->
+    <div class="panel preview-panel">
+      <div class="empty-state" id="emptyState">Your HH Goa graphic will render here once you upload a photo →</div>
+      <div class="canvas-shell" id="canvasShell" style="display:none;">
+        <canvas id="canvas"></canvas>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const BUILDER_TITLES = [
+  "Midnight Shipper","Merge Conflict Survivor","Latency Slayer","Prompt Whisperer",
+  "Chaos Debugger","Context Window Maximalist","Rate Limit Negotiator","Goa Timezone Warrior",
+  "Full-Send Committer","Production Firefighter","Token Budget Hacker","Sleep-Deprived Genius",
+  "Demo Day Sprinter","Stack Overflow Alumnus","API Whisperer","Vibe Coder-in-Chief",
+  "Recursive Overthinker","Zero-to-One Builder","Hackathon Legend-in-Training","Bug Whisperer"
+];
+
+let uploadedImg = null;
+let format = 'A';
+let currentTitle = BUILDER_TITLES[Math.floor(Math.random()*BUILDER_TITLES.length)];
+
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const emptyState = document.getElementById('emptyState');
+const canvasShell = document.getElementById('canvasShell');
+const downloadBtn = document.getElementById('downloadBtn');
+const shareBtn = document.getElementById('shareBtn');
+const idFields = document.getElementById('idFields');
+const dzTitle = document.getElementById('dzTitle');
+const titleInput = document.getElementById('titleInput');
+titleInput.value = currentTitle;
+
+document.getElementById('rerollBtn').onclick = () => {
+  let t;
+  do { t = BUILDER_TITLES[Math.floor(Math.random()*BUILDER_TITLES.length)]; } while (t === currentTitle);
+  currentTitle = t;
+  titleInput.value = currentTitle;
+  render();
+};
+
+function setFormat(f){
+  format = f;
+  document.getElementById('tabA').classList.toggle('active', f==='A');
+  document.getElementById('tabB').classList.toggle('active', f==='B');
+  idFields.style.display = f==='B' ? 'block' : 'none';
+  dzTitle.textContent = f==='B' ? 'Tap to upload or drop your photo' : 'Tap to upload or drop a photo';
+  render();
+}
+
+// ---- upload handling ----
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('fileInput');
+
+fileInput.addEventListener('change', e => handleFile(e.target.files[0]));
+['dragover','dragenter'].forEach(ev => dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.add('drag'); }));
+['dragleave','drop'].forEach(ev => dropzone.addEventListener(ev, e => { e.preventDefault(); dropzone.classList.remove('drag'); }));
+dropzone.addEventListener('drop', e => { if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
+
+function handleFile(file){
+  if (!file || !file.type.startsWith('image/')) { showToast('Please upload an image file.'); return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      uploadedImg = img;
+      emptyState.style.display = 'none';
+      canvasShell.style.display = 'block';
+      downloadBtn.disabled = false;
+      shareBtn.disabled = false;
+      render();
+    };
+    img.onerror = () => showToast('Could not read that image — try another file.');
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+document.getElementById('nameInput').addEventListener('input', render);
+document.getElementById('roleInput').addEventListener('input', render);
+
+// ---- drawing helpers ----
+function drawImageCover(context, img, x, y, w, h){
+  const imgRatio = img.width / img.height;
+  const boxRatio = w / h;
+  let sx, sy, sw, sh;
+  if (imgRatio > boxRatio){
+    sh = img.height; sw = sh * boxRatio;
+    sx = (img.width - sw) / 2; sy = 0;
+  } else {
+    sw = img.width; sh = sw / boxRatio;
+    sx = 0; sy = (img.height - sh) / 2;
+  }
+  context.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+}
+
+function drawDashedCircle(context, cx, cy, r, color, lineWidth, dash){
+  context.save();
+  context.setLineDash(dash);
+  context.strokeStyle = color;
+  context.lineWidth = lineWidth;
+  context.beginPath();
+  context.arc(cx, cy, r, 0, Math.PI*2);
+  context.stroke();
+  context.restore();
+}
+
+function drawArcText(context, text, cx, cy, radius, startAngleDeg, font, color, letterSpacingDeg){
+  context.save();
+  context.font = font;
+  context.fillStyle = color;
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  let angle = startAngleDeg;
+  for (const ch of text){
+    const rad = angle * Math.PI/180;
+    const x = cx + radius * Math.cos(rad);
+    const y = cy + radius * Math.sin(rad);
+    context.save();
+    context.translate(x, y);
+    context.rotate(rad + Math.PI/2);
+    context.fillText(ch, 0, 0);
+    context.restore();
+    const w = context.measureText(ch).width;
+    angle += letterSpacingDeg + (w/radius)*(180/Math.PI)*0.55;
+  }
+  context.restore();
+}
+
+function roundRect(context, x, y, w, h, r){
+  context.beginPath();
+  context.moveTo(x+r, y);
+  context.arcTo(x+w, y, x+w, y+h, r);
+  context.arcTo(x+w, y+h, x, y+h, r);
+  context.arcTo(x, y+h, x, y, r);
+  context.arcTo(x, y, x+w, y, r);
+  context.closePath();
+}
+
+// ---- format A: PFP frame ----
+function renderFrameA(){
+  const S = 1000;
+  canvas.width = S; canvas.height = S;
+  const green = '#0b4a2e', gold = '#f2c230', pink = '#ec1e79', ink='#08301e';
+
+  ctx.fillStyle = green;
+  ctx.fillRect(0,0,S,S);
+
+  // subtle corner glow
+  const grad = ctx.createRadialGradient(S*0.85,S*0.1,10,S*0.85,S*0.1,S*0.6);
+  grad.addColorStop(0,'rgba(242,194,48,0.12)');
+  grad.addColorStop(1,'rgba(242,194,48,0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0,0,S,S);
+
+  const cx = S/2, cy = S/2 - 10, photoR = 330;
+
+  // outer gold ring
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, photoR+26, 0, Math.PI*2);
+  ctx.fillStyle = gold;
+  ctx.fill();
+  ctx.restore();
+
+  // photo
+  if (uploadedImg){
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, photoR, 0, Math.PI*2);
+    ctx.clip();
+    drawImageCover(ctx, uploadedImg, cx-photoR, cy-photoR, photoR*2, photoR*2);
+    ctx.restore();
+  } else {
+    ctx.beginPath();
+    ctx.arc(cx, cy, photoR, 0, Math.PI*2);
+    ctx.fillStyle = '#134d33';
+    ctx.fill();
+  }
+
+  // dashed pink ring
+  drawDashedCircle(ctx, cx, cy, photoR+26, pink, 8, [4,14]);
+
+  // arc text top: HACKER HOUSE
+  drawArcText(ctx, 'HACKER HOUSE • GOA 2026 • ', cx, cy, photoR+70, -175, "700 34px 'Space Mono', monospace", gold, 2.2);
+
+  // devanagari badge bottom-right of photo
+  ctx.save();
+  ctx.translate(cx + photoR*0.62, cy + photoR*0.72);
+  ctx.rotate(-6*Math.PI/180);
+  roundRect(ctx, -95, -48, 190, 96, 16);
+  ctx.fillStyle = pink;
+  ctx.fill();
+  ctx.lineWidth = 6;
+  ctx.strokeStyle = gold;
+  ctx.stroke();
+  ctx.fillStyle = gold;
+  ctx.font = "54px 'Rye', serif";
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('गोवा', 0, 6);
+  ctx.restore();
+
+  // bottom banner
+  const bannerY = S - 110;
+  ctx.fillStyle = ink;
+  ctx.fillRect(0, bannerY, S, 110);
+  ctx.strokeStyle = gold;
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(0, bannerY); ctx.lineTo(S, bannerY);
+  ctx.stroke();
+
+  ctx.fillStyle = gold;
+  ctx.textAlign = 'left';
+  ctx.font = "700 24px 'Space Mono', monospace";
+  ctx.fillText('GOA, INDIA', 40, bannerY+45);
+  ctx.font = "24px 'Space Mono', monospace";
+  ctx.fillStyle = 'rgba(251,243,220,0.8)';
+  ctx.fillText('28–31 OCT 2026', 40, bannerY+78);
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = pink;
+  ctx.font = "700 26px 'Space Mono', monospace";
+  ctx.fillText('#FrameInGoa', S-40, bannerY+62);
+
+  // top-left studio mark
+  ctx.save();
+  ctx.translate(56, 56);
+  ctx.rotate(-3*Math.PI/180);
+  ctx.fillStyle = gold;
+  ctx.font = "28px 'Permanent Marker', cursive";
+  ctx.textAlign = 'left';
+  ctx.fillText('2:47PM', 0, 0);
+  ctx.font = "18px 'Permanent Marker', cursive";
+  ctx.fillText('STUDIO', 0, 26);
+  ctx.restore();
+}
+
+// ---- format B: builder ID card ----
+function renderFrameB(){
+  const W = 900, H = 1260;
+  canvas.width = W; canvas.height = H;
+  const green = '#0b4a2e', gold='#f2c230', pink='#ec1e79', cream='#fbf3dc', ink='#08301e';
+
+  ctx.fillStyle = green;
+  ctx.fillRect(0,0,W,H);
+
+  // outer card
+  const pad = 34;
+  roundRect(ctx, pad, pad, W-pad*2, H-pad*2, 34);
+  ctx.fillStyle = cream;
+  ctx.fill();
+
+  // header strip
+  ctx.save();
+  roundRect(ctx, pad, pad, W-pad*2, 150, 34);
+  ctx.clip();
+  ctx.fillStyle = ink;
+  ctx.fillRect(pad, pad, W-pad*2, 150);
+  ctx.restore();
+
+  ctx.fillStyle = pink;
+  ctx.font = "700 20px 'Space Mono', monospace";
+  ctx.textAlign = 'left';
+  ctx.fillText('HH GOA 2026 · BUILDER ID', pad+36, pad+55);
+  ctx.fillStyle = gold;
+  ctx.font = "44px 'Rye', serif";
+  ctx.fillText('HACKER HOUSE', pad+34, pad+112);
+
+  ctx.textAlign = 'right';
+  ctx.fillStyle = gold;
+  ctx.font = "22px 'Permanent Marker', cursive";
+  ctx.fillText('गोवा', W-pad-34, pad+95);
+
+  // photo circle
+  const cx = W/2, cy = pad+150+195, r = 165;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, r+16, 0, Math.PI*2);
+  ctx.fillStyle = green;
+  ctx.fill();
+  ctx.restore();
+
+  if (uploadedImg){
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI*2);
+    ctx.clip();
+    drawImageCover(ctx, uploadedImg, cx-r, cy-r, r*2, r*2);
+    ctx.restore();
+  } else {
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI*2);
+    ctx.fillStyle = '#dfe6d8';
+    ctx.fill();
+  }
+  drawDashedCircle(ctx, cx, cy, r+16, pink, 6, [4,12]);
+
+  // palm badge
+  ctx.save();
+  ctx.translate(cx + r*0.85, cy - r*0.85);
+  ctx.beginPath();
+  ctx.arc(0,0,30,0,Math.PI*2);
+  ctx.fillStyle = gold;
+  ctx.fill();
+  ctx.font = '30px serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('🌴', 0, 3);
+  ctx.restore();
+
+  // name
+  const name = (document.getElementById('nameInput').value || 'YOUR NAME HERE').toUpperCase();
+  ctx.fillStyle = green;
+  ctx.font = "700 44px 'Rye', serif";
+  ctx.textAlign = 'center';
+  fitText(ctx, name, cx, cy + r + 78, W-140, "700 44px 'Rye', serif");
+
+  // role
+  const role = document.getElementById('roleInput').value || 'Builder';
+  ctx.fillStyle = pink;
+  ctx.font = "700 22px 'Space Mono', monospace";
+  ctx.fillText(role.toUpperCase(), cx, cy + r + 116);
+
+  // divider
+  ctx.strokeStyle = 'rgba(11,74,46,0.25)';
+  ctx.setLineDash([6,8]);
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(pad+50, cy + r + 150);
+  ctx.lineTo(W-pad-50, cy + r + 150);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // builder title
+  ctx.fillStyle = green;
+  ctx.font = "16px 'Space Mono', monospace";
+  ctx.fillText('BUILDER CLASS', cx, cy + r + 190);
+  ctx.fillStyle = pink;
+  ctx.font = "34px 'Permanent Marker', cursive";
+  fitText(ctx, currentTitle, cx, cy + r + 232, W-140, "34px 'Permanent Marker', cursive");
+
+  // footer
+  ctx.fillStyle = ink;
+  ctx.fillRect(pad, H-pad-90, W-pad*2, 90);
+  ctx.beginPath();
+  roundRect(ctx, pad, H-pad-90, W-pad*2, 90, 20);
+  ctx.fill();
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = gold;
+  ctx.font = "700 20px 'Space Mono', monospace";
+  ctx.fillText('GOA, INDIA · 28–31 OCT 2026', pad+34, H-pad-40);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = pink;
+  ctx.font = "700 20px 'Space Mono', monospace";
+  ctx.fillText('#FrameInGoa', W-pad-34, H-pad-40);
+}
+
+function fitText(context, text, x, y, maxWidth, baseFont){
+  let fontSize = parseInt(baseFont.match(/(\d+)px/)[1]);
+  const rest = baseFont.replace(/\d+px/, fontSize+'px');
+  context.font = rest;
+  while (context.measureText(text).width > maxWidth && fontSize > 14){
+    fontSize -= 2;
+    context.font = baseFont.replace(/\d+px/, fontSize+'px');
+  }
+  context.fillText(text, x, y);
+}
+
+function render(){
+  if (format === 'A') renderFrameA(); else renderFrameB();
+}
+
+// initial placeholder render so fonts warm up (won't show until image uploaded)
+window.addEventListener('load', () => { document.fonts.ready.then(render); });
+
+// ---- download ----
+downloadBtn.onclick = () => {
+  render();
+  const link = document.createElement('a');
+  link.download = `hh-goa-2026-${format==='A'?'frame':'builder-id'}.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+  showToast('Downloaded ✓ — attach it when the X composer opens.');
+};
+
+// ---- share to X ----
+shareBtn.onclick = () => {
+  render();
+  // trigger download so the user has the file ready to attach
+  const link = document.createElement('a');
+  link.download = `hh-goa-2026-${format==='A'?'frame':'builder-id'}.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+
+  const caption = format === 'A'
+    ? `Just framed myself for HH Goa 2026 🌴🇮🇳\n\nSee you 28–31 Oct — Goa, India.\n\n#FrameInGoa @247pmstudio`
+    : `My HH Goa 2026 Builder ID is ready 🪪✨\n\nBuilder class: ${currentTitle}\n\n#FrameInGoa @247pmstudio`;
+
+  const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(caption)}`;
+  setTimeout(() => window.open(url, '_blank'), 300);
+  showToast('Image downloaded — attach it in the tweet that just opened.');
+};
+
+let toastTimer;
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> t.classList.remove('show'), 3600);
+}
+</script>
+</body>
+</html>
